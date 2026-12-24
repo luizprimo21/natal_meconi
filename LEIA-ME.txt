@@ -1,0 +1,15 @@
+PHOTOBOOTH DE NATAL — VERSÃO 1.2
+
+Formato final: vertical 9:16 (1080 x 1920 px).
+
+Correções desta versão:
+- Os modelos MediaPipe são inicializados antes de habilitar o botão de captura.
+- O carregamento tem limite de tempo e apresenta mensagens de erro específicas.
+- O processamento da foto também tem timeout, evitando ficar preso indefinidamente.
+- Há botão para tentar carregar os modelos novamente sem reiniciar a câmera.
+
+Publicação: substitua os arquivos do repositório GitHub pelos arquivos desta pasta.
+No Netlify, confirme que a raiz de publicação contém index.html e a pasta assets.
+
+A primeira carga exige internet para baixar bibliotecas e modelos MediaPipe.
+Armazenamento remoto e QR Code ainda não estão incluídos.
