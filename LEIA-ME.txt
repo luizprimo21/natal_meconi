@@ -1,15 +1,26 @@
-PHOTOBOOTH DE NATAL — VERSÃO 1.2
+PHOTOBOOTH NATAL — VERSÃO 2.0 (INTEGRAÇÃO GEMINI)
 
-Formato final: vertical 9:16 (1080 x 1920 px).
+O que mudou:
+- Removido o recorte local MediaPipe e o chapéu desenhado em Canvas.
+- A fotografia capturada é enviada a uma Netlify Function.
+- A função chama a Gemini API (modelo gemini-3.1-flash-image) e devolve a imagem gerada em 9:16.
+- A chave da API fica exclusivamente no servidor, em variável de ambiente.
 
-Correções desta versão:
-- Os modelos MediaPipe são inicializados antes de habilitar o botão de captura.
-- O carregamento tem limite de tempo e apresenta mensagens de erro específicas.
-- O processamento da foto também tem timeout, evitando ficar preso indefinidamente.
-- Há botão para tentar carregar os modelos novamente sem reiniciar a câmera.
+PUBLICAÇÃO NO GITHUB / NETLIFY
+1. Substitua os arquivos do repositório pelos arquivos desta pasta.
+2. O projeto já inclui netlify.toml: Publish directory = "public" e Functions directory = "netlify/functions". Não precisa preencher comando de build.
+3. No Netlify, em Site configuration > Environment variables, crie:
+   GEMINI_API_KEY = sua chave Gemini API
+   Escopo: Functions (ou All scopes).
+4. Faça um novo deploy depois de salvar a variável.
+5. A função será publicada em /.netlify/functions/generate-photo.
 
-Publicação: substitua os arquivos do repositório GitHub pelos arquivos desta pasta.
-No Netlify, confirme que a raiz de publicação contém index.html e a pasta assets.
+IMPORTANTE
+- Não coloque a chave no HTML, no GitHub ou no tablet.
+- A geração depende de internet e de saldo/limites ativos na Gemini API.
+- A função não armazena as fotos; processa a imagem recebida e devolve o resultado ao navegador.
+- QR Code e armazenamento/expiração das imagens ainda não estão implementados.
+- Teste primeiro com poucas imagens e acompanhe o consumo no Google AI Studio.
 
-A primeira carga exige internet para baixar bibliotecas e modelos MediaPipe.
-Armazenamento remoto e QR Code ainda não estão incluídos.
+Modelo configurado: gemini-3.1-flash-image.
+Formato de saída solicitado: JPEG, 9:16, 1K.
