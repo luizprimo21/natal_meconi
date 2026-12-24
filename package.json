@@ -1,0 +1,10 @@
+{
+  "name": "natal-photobooth",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Photobooth natalino com geração de imagem Gemini e entrega por QR Code",
+  "dependencies": {
+    "@netlify/blobs": "11.1.15"
+  }
+}
