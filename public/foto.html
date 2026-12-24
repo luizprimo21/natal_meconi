@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#17382d">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Sua lembrança de Natal</title>
+<style>
+:root{--green:#17382d;--cream:#fff8ed;--gold:#d7b36a}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--green);color:var(--cream);font-family:Arial,sans-serif;display:flex;justify-content:center;padding:24px 14px}.wrap{width:min(100%,520px);text-align:center}.eyebrow{color:var(--gold);font-size:11px;font-weight:bold;letter-spacing:.2em;text-transform:uppercase}.title{font: bold 34px Georgia,serif;margin:12px 0}.subtitle{font-size:15px;line-height:1.5;opacity:.9}.photo{display:block;width:min(100%,360px);max-height:68vh;object-fit:contain;margin:22px auto;border:4px solid var(--gold);border-radius:16px;background:#10251e}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.btn{border:0;border-radius:999px;padding:14px 20px;background:var(--gold);color:#182b22;font-weight:bold;font-size:15px;text-decoration:none;cursor:pointer}.btn.secondary{background:transparent;border:1px solid var(--gold);color:var(--cream)}.status{margin:24px auto;line-height:1.5}.hidden{display:none!important}.fine{font-size:11px;opacity:.65;margin-top:22px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="eyebrow">Uma lembrança especial</div>
+  <h1 class="title">Natal em família</h1>
+  <p class="subtitle">Sua fotografia natalina está aqui. Baixe ou compartilhe com quem você quiser.</p>
+  <div id="status" class="status">Carregando sua fotografia…</div>
+  <img id="photo" class="photo hidden" alt="Sua fotografia de Natal">
+  <div id="actions" class="actions hidden">
+    <a id="download" class="btn" download="minha-foto-de-natal.jpg">Baixar foto</a>
+    <button id="share" class="btn secondary" type="button">Compartilhar</button>
+    <a id="whatsapp" class="btn secondary" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+  </div>
+  <p class="fine">Por privacidade, este link expira automaticamente após 7 dias.</p>
+</main>
+<script>
+const statusEl=document.querySelector('#status');
+const photo=document.querySelector('#photo');
+const actions=document.querySelector('#actions');
+const id=new URLSearchParams(location.search).get('id')||'';
+const imageUrl='/.netlify/functions/get-photo?id='+encodeURIComponent(id);
+if(!/^[a-f0-9]{64}$/.test(id)){
+  statusEl.textContent='Este link não é válido.';
+}else{
+  photo.onload=()=>{statusEl.classList.add('hidden');photo.classList.remove('hidden');actions.classList.remove('hidden');};
+  photo.onerror=()=>{statusEl.textContent='Não foi possível encontrar esta fotografia. O link pode ter expirado.';};
+  photo.src=imageUrl;
+  document.querySelector('#download').href=imageUrl;
+  const shareText='Minha lembrança de Natal: '+location.href;
+  document.querySelector('#whatsapp').href='https://wa.me/?text='+encodeURIComponent(shareText);
+  document.querySelector('#share').addEventListener('click',async()=>{
+    try{
+      if(navigator.share){await navigator.share({title:'Minha lembrança de Natal',text:'Minha fotografia natalina',url:location.href});}
+      else{await navigator.clipboard.writeText(location.href);statusEl.classList.remove('hidden');statusEl.textContent='Link copiado. Agora você pode enviar pelo WhatsApp.';}
+    }catch(error){if(error.name!=='AbortError')statusEl.textContent='Não foi possível abrir o compartilhamento. Use o botão do WhatsApp.';}
+  });
+}
+</script>
+</body>
+</html>

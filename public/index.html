@@ -24,6 +24,11 @@ body{margin:0;background:var(--green);color:var(--cream);font-family:Georgia,ser
 .btn:disabled{opacity:.45;cursor:wait}
 .status{font:14px Arial,sans-serif;min-height:22px;color:#f4dca8;max-width:680px;margin:0 auto}
 .fine{font:12px Arial,sans-serif;opacity:.65;margin-top:12px}
+.qr-panel{width:min(100%,380px);margin:18px auto 0;padding:16px;background:#fff8ed;color:#17382d;border-radius:18px;font-family:Arial,sans-serif}
+.qr-panel h2{font:700 18px Arial,sans-serif;margin:0 0 7px}
+.qr-panel p{font:14px/1.45 Arial,sans-serif;margin:0 0 12px}
+#qr{display:block;width:190px;height:190px;margin:0 auto 10px;background:white}
+.qr-expiry{font:11px Arial,sans-serif;color:#59665f;margin-top:8px}
 .hidden{display:none!important}
 .spinner{display:inline-block;width:13px;height:13px;border:2px solid #f4dca8;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:7px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -46,9 +51,19 @@ body{margin:0;background:var(--green);color:var(--cream);font-family:Georgia,ser
     <button class="btn secondary hidden" id="again">Tirar outra</button>
     <button class="btn hidden" id="save">Baixar foto</button>
   </div>
+  <section class="qr-panel hidden" id="qrPanel" aria-live="polite">
+    <h2>Sua lembrança está pronta!</h2>
+    <p>Aponte a câmera do celular para este QR Code para abrir e compartilhar sua fotografia.</p>
+    <canvas id="qr" width="190" height="190" aria-label="QR Code para abrir sua fotografia"></canvas>
+    <p id="qrFallback" class="hidden">Se o QR Code não aparecer, use o botão abaixo para copiar o link.</p>
+    <button class="btn secondary" id="copyLink" type="button">Copiar link da foto</button>
+    <div class="qr-expiry">Este link ficará disponível por 7 dias.</div>
+  </section>
   <div class="status" id="status" aria-live="polite">Toque em Começar para ativar a câmera.</div>
-  <p class="fine">Fotografia vertical 9:16 · Gerada com inteligência artificial.</p>
+  <p class="fine">Fotografia vertical 9:16 · Gerada com inteligência artificial. As fotos finais ficam disponíveis por 7 dias.</p>
+  <p class="fine">Ao fotografar, você autoriza o processamento da imagem para gerar sua lembrança. A foto final será apagada automaticamente após 7 dias.</p>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <script>
 const video=document.querySelector('#video');
 const generated=document.querySelector('#generated');
@@ -58,7 +73,11 @@ const shootBtn=document.querySelector('#shoot');
 const againBtn=document.querySelector('#again');
 const saveBtn=document.querySelector('#save');
 const countEl=document.querySelector('#count');
-let stream=null, cameraReady=false, busy=false, generatedUrl=null;
+const qrPanel=document.querySelector('#qrPanel');
+const qrCanvas=document.querySelector('#qr');
+const qrFallback=document.querySelector('#qrFallback');
+const copyLinkBtn=document.querySelector('#copyLink');
+let stream=null, cameraReady=false, busy=false, generatedUrl=null, shareUrl=null;
 
 function status(message, loading=false){
   statusEl.innerHTML=(loading?'<span class="spinner" aria-hidden="true"></span>':'')+message;
@@ -131,7 +150,28 @@ async function takePhoto(){
     generated.src=generatedUrl;
     video.classList.add('hidden');generated.classList.remove('hidden');
     againBtn.classList.remove('hidden');saveBtn.classList.remove('hidden');
-    status('Sua foto natalina está pronta! Se gostar, toque em “Baixar foto”.');
+    status('Fotografia pronta! Guardando sua lembrança para gerar o QR Code…',true);
+    try{
+      const saved=await fetch('/.netlify/functions/save-photo',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({imageBase64:data.imageBase64,mimeType:mime})
+      });
+      const savedData=await saved.json().catch(()=>({}));
+      if(!saved.ok)throw new Error(savedData.error||'Não foi possível guardar a fotografia.');
+      shareUrl=savedData.url;
+      qrPanel.classList.remove('hidden');
+      if(window.QRCode){
+        await QRCode.toCanvas(qrCanvas,shareUrl,{width:190,margin:1,errorCorrectionLevel:'M',color:{dark:'#17382d',light:'#ffffff'}});
+        qrFallback.classList.add('hidden');
+      }else{
+        qrFallback.classList.remove('hidden');
+      }
+      status('Sua lembrança está pronta! Escaneie o QR Code com o celular.');
+    }catch(saveError){
+      console.error('Falha ao guardar fotografia:',saveError);
+      qrPanel.classList.add('hidden');
+      status('Sua foto foi gerada, mas não conseguimos criar o QR Code. Você ainda pode baixar a imagem.');
+    }
   }catch(error){
     console.error('Falha ao gerar fotografia:',error);
     const message=error.name==='AbortError'?'A geração demorou mais que 2 minutos. Tente novamente.':(error.message||'Erro desconhecido.');
@@ -142,7 +182,7 @@ async function takePhoto(){
 function reset(){
   if(generatedUrl){URL.revokeObjectURL(generatedUrl);generatedUrl=null;}
   generated.removeAttribute('src');generated.classList.add('hidden');video.classList.remove('hidden');
-  againBtn.classList.add('hidden');saveBtn.classList.add('hidden');
+  againBtn.classList.add('hidden');saveBtn.classList.add('hidden');qrPanel.classList.add('hidden');shareUrl=null;
   shootBtn.disabled=!cameraReady;
   status(cameraReady?'Pronto para outra foto!':'Ative a câmera para começar.');
 }
@@ -150,6 +190,12 @@ function downloadPhoto(){
   if(!generatedUrl)return;
   const a=document.createElement('a');a.href=generatedUrl;a.download='minha-foto-de-natal.jpg';document.body.appendChild(a);a.click();a.remove();
 }
+async function copyPhotoLink(){
+  if(!shareUrl)return;
+  try{await navigator.clipboard.writeText(shareUrl);status('Link da fotografia copiado.');}
+  catch{status('Não foi possível copiar automaticamente. Leia o QR Code com o celular.');}
+}
+copyLinkBtn.addEventListener('click',copyPhotoLink);
 startBtn.addEventListener('click',startCamera);
 shootBtn.addEventListener('click',takePhoto);
 againBtn.addEventListener('click',reset);
