@@ -9,6 +9,7 @@ export default async (req) => {
   const bytes=Buffer.from(imageBase64,"base64"); if(bytes.length>5_500_000) return Response.json({error:"Imagem excede o limite."},{status:413});
   const id=randomBytes(18).toString("hex"),store=getStore("fotosmeconi-2027");
   await store.set(`photo:${id}`,bytes,{metadata:{mimeType,expiresAt:Date.now()+7*24*60*60*1000}});
-  return Response.json({id,url:`/foto.html?id=${id}`});
+  const origin = new URL(req.url).origin;
+  return Response.json({id,url:`${origin}/foto.html?id=${id}`});
  } catch(e){return Response.json({error:e.message||"Erro ao salvar foto."},{status:500})}
 };
