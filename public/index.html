@@ -18,16 +18,16 @@
     <p class="hint">A câmera fará quatro fotos automaticamente, com 3 segundos entre elas.</p>
   </section>
   <section id="capture" class="panel hidden">
-    <div class="capture-head"><span id="step">FOTO 1 DE 4</span><strong id="countdown">3</strong></div>
-    <div class="camera-wrap"><video id="video" autoplay playsinline muted></video></div>
+    <div class="capture-head"><span id="step">FOTO 1 DE 4</span></div>
+    <div class="camera-wrap"><video id="video" autoplay playsinline muted></video><div id="countdown" class="countdown-overlay">5</div></div>
     <p id="captureStatus" class="hint">Prepare seu melhor sorriso!</p>
     <button id="cancel" class="secondary">Cancelar sessão</button>
   </section>
   <section id="review" class="panel hidden">
     <h2>Sua montagem está pronta!</h2>
-    <p class="hint">Se quiser, refaça uma foto. As outras três serão mantidas.</p>
-    <div class="thumbs" id="thumbs"></div>
-    <canvas id="resultCanvas" width="1080" height="1920"></canvas>
+    <p class="hint">Toque diretamente na foto que deseja refazer.</p>
+    <canvas id="resultCanvas" width="1080" height="1920" aria-label="Montagem de quatro fotos. Toque em uma foto para refazê-la."></canvas>
+    <div class="review-instruction">TOQUE EM UMA DAS 4 FOTOS PARA REFAZER</div>
     <button id="finish" class="primary">Finalizar e gerar QR Code</button>
     <button id="restart" class="secondary">Começar novamente</button>
   </section>

@@ -29,7 +29,7 @@ async function runCapture(startIndex=0){
  try{
   if(!stream) await openCamera();
   for(let i=startIndex;i<4;i++){
-   await countdown(3,i);photos[i]=snap();
+   await countdown(5,i);photos[i]=snap();
    if(i<3) await wait(3000);
   }
   stopCamera();renderReview();show(review);
@@ -48,12 +48,10 @@ async function makeComposite(){
  return new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.92));
 }
 function renderReview(){
- const thumbs=$("#thumbs");thumbs.innerHTML="";
- photos.forEach((src,i)=>{const div=document.createElement("div");div.className="thumb";const img=document.createElement("img");img.src=src;const b=document.createElement("button");b.textContent="Refazer foto "+(i+1);b.onclick=()=>retake(i);div.append(img,b);thumbs.append(div)});
  makeComposite().then(()=>{});
 }
 async function retake(index){
- try{await openCamera();show(capture);await countdown(3,index);photos[index]=snap();stopCamera();renderReview();show(review)}
+ try{await openCamera();show(capture);await countdown(5,index);photos[index]=snap();stopCamera();renderReview();show(review)}
  catch(e){stopCamera();show(review);status("Não foi possível abrir a câmera: "+e.message)}
 }
 $("#start").onclick=()=>{photos=[];runCapture(0)};
@@ -72,3 +70,11 @@ $("#finish").onclick=async()=>{
 function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=reject;r.readAsDataURL(blob)})}
 $("#download").onclick=()=>{if(!finalBlob)return;const u=URL.createObjectURL(finalBlob),a=document.createElement("a");a.href=u;a.download="feliz-2027-fotos-meconi.jpg";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
 $("#newSession").onclick=()=>{photos=[];finalBlob=null;show(welcome);status("")};
+
+$("#resultCanvas").addEventListener("click",event=>{
+ const rect=event.currentTarget.getBoundingClientRect();
+ const x=(event.clientX-rect.left)/rect.width*1080;
+ const y=(event.clientY-rect.top)/rect.height*1920;
+ const col=x<540?0:1,row=y<960?0:1;
+ retake(row*2+col);
+});
