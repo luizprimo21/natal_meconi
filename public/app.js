@@ -43,7 +43,7 @@ async function makeComposite(){
  const canvas=$("#resultCanvas"),ctx=canvas.getContext("2d");
  const bg=new Image();bg.src="/assets/template-2027.jpg";await bg.decode();ctx.drawImage(bg,0,0,1080,1920);
  // Inner photo windows, measured against the supplied 1024x1536 artwork and scaled to 1080x1920.
- const boxes=[[78,100,462,550],[564,100,456,550],[78,694,462,558],[564,694,456,558]];
+ const boxes=[[74,104,466,608],[554,104,466,608],[74,740,466,610],[554,740,466,610]];
  for(let i=0;i<4;i++){const img=new Image();img.src=photos[i];await img.decode();const [x,y,w,h]=boxes[i];ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,18);ctx.clip();drawCover(ctx,img,x,y,w,h);ctx.restore()}
  return new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.92));
 }
@@ -75,6 +75,25 @@ $("#resultCanvas").addEventListener("click",event=>{
  const rect=event.currentTarget.getBoundingClientRect();
  const x=(event.clientX-rect.left)/rect.width*1080;
  const y=(event.clientY-rect.top)/rect.height*1920;
- const col=x<540?0:1,row=y<960?0:1;
+ const col=x<540?0:1,row=y<700?0:1;
  retake(row*2+col);
+});
+
+const fullscreenBtn=$("#fullscreenBtn");
+async function enterFullscreen(){
+ try{
+  const target=document.documentElement;
+  if(!document.fullscreenElement){
+   if(target.requestFullscreen) await target.requestFullscreen();
+   else if(target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+   else {status("Este navegador não oferece fullscreen para páginas.");return}
+  }
+  status("");
+ }catch(e){
+  status("O navegador não autorizou tela cheia. Toque novamente e permita.");
+ }
+}
+fullscreenBtn.addEventListener("click",enterFullscreen);
+document.addEventListener("fullscreenchange",()=>{
+ fullscreenBtn.textContent=document.fullscreenElement?"SAIR DA TELA CHEIA":"ABRIR EM TELA CHEIA";
 });

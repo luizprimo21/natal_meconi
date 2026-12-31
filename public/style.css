@@ -2,3 +2,6 @@
 
 #resultCanvas{cursor:pointer;touch-action:manipulation}
 .review-instruction{position:relative;width:min(100%,360px);margin:-4px auto 14px;padding:10px 12px;border-radius:0 0 10px 10px;background:rgba(5,17,37,.92);border:1px solid rgba(230,184,91,.65);color:#f5d58c;font-size:13px;font-weight:bold;letter-spacing:.03em}
+
+.fullscreen-btn{display:block;width:min(100%,340px);margin:8px auto 10px;border:1px solid rgba(242,199,109,.7);background:rgba(9,26,52,.7);color:#f6d58f;font-size:14px;letter-spacing:.06em}
+:fullscreen{background:#07152d}
