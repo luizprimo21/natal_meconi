@@ -18,11 +18,18 @@ async function countdown(n,index){
   await wait(250);
 }
 function snap(){
- const c=document.createElement("canvas");c.width=1280;c.height=960;
- const ctx=c.getContext("2d"),vw=video.videoWidth,vh=video.videoHeight;
- const side=Math.min(vw,vh),sx=(vw-side)/2,sy=(vh-side)/2;
- ctx.save();ctx.translate(c.width,0);ctx.scale(-1,1);ctx.drawImage(video,sx,sy,side,side,0,0,c.width,c.height);ctx.restore();
- return c.toDataURL("image/jpeg",.9);
+ // Captura no formato nativo do vídeo, sem deformar o rosto.
+ // O recorte para a janela da montagem acontece depois, mantendo a proporção.
+ const vw=video.videoWidth, vh=video.videoHeight;
+ const c=document.createElement("canvas");
+ c.width=vw; c.height=vh;
+ const ctx=c.getContext("2d");
+ ctx.save();
+ ctx.translate(vw,0);
+ ctx.scale(-1,1);
+ ctx.drawImage(video,0,0,vw,vh);
+ ctx.restore();
+ return c.toDataURL("image/jpeg",.92);
 }
 async function runCapture(startIndex=0){
  show(capture);status("");
