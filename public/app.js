@@ -65,16 +65,33 @@ $("#start").onclick=()=>{photos=[];runCapture(0)};
 $("#cancel").onclick=()=>{stopCamera();clearTimeout(timer);show(welcome);status("Sessão cancelada.")};
 $("#restart").onclick=()=>{photos=[];show(welcome);status("")};
 $("#finish").onclick=async()=>{
- try{status("Preparando sua montagem…");finalBlob=await makeComposite();const b64=await blobToBase64(finalBlob);
- const r=await fetch("/.netlify/functions/save-photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageBase64:b64,mimeType:"image/jpeg"})});
- const d=await r.json();if(!r.ok)throw new Error(d.error||"Falha ao salvar");
- shareUrl=d.url;$("#openPhoto").href=shareUrl;
- if(!window.QRCode)throw new Error("Biblioteca de QR Code não carregou. O link da foto foi criado: "+shareUrl);
- await QRCode.toCanvas($("#qrCanvas"),shareUrl,{width:280,margin:2,errorCorrectionLevel:"M"});
- show(share);status("");
- }catch(e){status("Não foi possível gerar o QR Code: "+e.message)}
+ const btn=$("#finish");
+ try{
+  btn.disabled=true;
+  $("#processingOverlay").classList.remove("hidden");
+  $("#processingMessage").textContent="Estamos montando suas quatro fotos…";
+  finalBlob=await makeComposite();
+  $("#processingMessage").textContent="Estamos salvando sua lembrança e gerando o QR Code. Por favor, aguarde…";
+  // Envia o JPEG binário diretamente: evita converter para Base64 e reduz o tráfego.
+  const r=await fetch("/.netlify/functions/save-photo",{
+   method:"POST",
+   headers:{"Content-Type":"image/jpeg"},
+   body:finalBlob
+  });
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error||"Falha ao salvar");
+  shareUrl=d.url;
+  $("#openPhoto").href=shareUrl;
+  if(!window.QRCode)throw new Error("Biblioteca de QR Code não carregou. Link: "+shareUrl);
+  await QRCode.toCanvas($("#qrCanvas"),shareUrl,{width:280,margin:2,errorCorrectionLevel:"M"});
+  show(share);status("");
+ }catch(e){
+  status("Não foi possível gerar o QR Code: "+e.message);
+ }finally{
+  $("#processingOverlay").classList.add("hidden");
+  btn.disabled=false;
+ }
 };
-function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=reject;r.readAsDataURL(blob)})}
 $("#download").onclick=()=>{if(!finalBlob)return;const u=URL.createObjectURL(finalBlob),a=document.createElement("a");a.href=u;a.download="feliz-2027-fotos-meconi.jpg";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
 $("#newSession").onclick=()=>{photos=[];finalBlob=null;show(welcome);status("")};
 

@@ -8,3 +8,12 @@
 
 /* Captura ampliada para facilitar o posicionamento diante da câmera. */
 #capture.panel{padding:14px}
+
+.processing-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,13,29,.97);color:#fff;text-align:center;touch-action:none}
+.processing-overlay.hidden{display:none!important}
+.processing-content{width:min(100%,520px);display:flex;flex-direction:column;align-items:center;gap:14px}
+.processing-content h2{margin:8px 0 0;font-size:clamp(24px,5vw,34px);color:#f5d58c}
+.processing-content p{margin:0;color:#e2e7ef;font-size:clamp(16px,3.5vw,20px);line-height:1.5}
+.processing-content span{font-size:14px;color:#f5d58c;font-weight:bold;letter-spacing:.04em}
+.processing-spinner{width:64px;height:64px;border:6px solid rgba(245,213,140,.22);border-top-color:#f5d58c;border-radius:50%;animation:processing-spin .85s linear infinite}
+@keyframes processing-spin{to{transform:rotate(360deg)}}
