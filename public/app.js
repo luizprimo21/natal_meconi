@@ -1,0 +1,74 @@
+const $=s=>document.querySelector(s);
+const welcome=$("#welcome"),capture=$("#capture"),review=$("#review"),share=$("#share");
+const video=$("#video"),statusEl=$("#status"),countdownEl=$("#countdown");
+let stream=null,photos=[],timer=null,finalBlob=null,shareUrl="";
+const show=el=>[welcome,capture,review,share].forEach(x=>x.classList.toggle("hidden",x!==el));
+function status(t){statusEl.textContent=t}
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null}
+async function openCamera(){
+  if(!navigator.mediaDevices?.getUserMedia) throw new Error("Este navegador não disponibiliza acesso à câmera.");
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:960}},audio:false});
+  video.srcObject=stream; await video.play();
+}
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+async function countdown(n,index){
+  $("#step").textContent=`FOTO ${index+1} DE 4`;
+  for(let i=n;i>0;i--){countdownEl.textContent=i;$("#captureStatus").textContent="Prepare seu melhor sorriso!";await wait(1000)}
+  countdownEl.textContent="Já!";
+  await wait(250);
+}
+function snap(){
+ const c=document.createElement("canvas");c.width=1280;c.height=960;
+ const ctx=c.getContext("2d"),vw=video.videoWidth,vh=video.videoHeight;
+ const side=Math.min(vw,vh),sx=(vw-side)/2,sy=(vh-side)/2;
+ ctx.save();ctx.translate(c.width,0);ctx.scale(-1,1);ctx.drawImage(video,sx,sy,side,side,0,0,c.width,c.height);ctx.restore();
+ return c.toDataURL("image/jpeg",.9);
+}
+async function runCapture(startIndex=0){
+ show(capture);status("");
+ try{
+  if(!stream) await openCamera();
+  for(let i=startIndex;i<4;i++){
+   await countdown(3,i);photos[i]=snap();
+   if(i<3) await wait(3000);
+  }
+  stopCamera();renderReview();show(review);
+ }catch(e){stopCamera();show(welcome);status("Não foi possível iniciar a câmera: "+e.message)}
+}
+function drawCover(ctx,img,x,y,w,h){
+ const s=Math.max(w/img.width,h/img.height),sw=w/s,sh=h/s,sx=(img.width-sw)/2,sy=(img.height-sh)/2;
+ ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
+}
+async function makeComposite(){
+ const canvas=$("#resultCanvas"),ctx=canvas.getContext("2d");
+ const bg=new Image();bg.src="/assets/template-2027.jpg";await bg.decode();ctx.drawImage(bg,0,0,1080,1920);
+ // Inner photo windows, measured against the supplied 1024x1536 artwork and scaled to 1080x1920.
+ const boxes=[[78,100,462,550],[564,100,456,550],[78,694,462,558],[564,694,456,558]];
+ for(let i=0;i<4;i++){const img=new Image();img.src=photos[i];await img.decode();const [x,y,w,h]=boxes[i];ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,18);ctx.clip();drawCover(ctx,img,x,y,w,h);ctx.restore()}
+ return new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.92));
+}
+function renderReview(){
+ const thumbs=$("#thumbs");thumbs.innerHTML="";
+ photos.forEach((src,i)=>{const div=document.createElement("div");div.className="thumb";const img=document.createElement("img");img.src=src;const b=document.createElement("button");b.textContent="Refazer foto "+(i+1);b.onclick=()=>retake(i);div.append(img,b);thumbs.append(div)});
+ makeComposite().then(()=>{});
+}
+async function retake(index){
+ try{await openCamera();show(capture);await countdown(3,index);photos[index]=snap();stopCamera();renderReview();show(review)}
+ catch(e){stopCamera();show(review);status("Não foi possível abrir a câmera: "+e.message)}
+}
+$("#start").onclick=()=>{photos=[];runCapture(0)};
+$("#cancel").onclick=()=>{stopCamera();clearTimeout(timer);show(welcome);status("Sessão cancelada.")};
+$("#restart").onclick=()=>{photos=[];show(welcome);status("")};
+$("#finish").onclick=async()=>{
+ try{status("Preparando sua montagem…");finalBlob=await makeComposite();const b64=await blobToBase64(finalBlob);
+ const r=await fetch("/.netlify/functions/save-photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageBase64:b64,mimeType:"image/jpeg"})});
+ const d=await r.json();if(!r.ok)throw new Error(d.error||"Falha ao salvar");
+ shareUrl=d.url;$("#openPhoto").href=shareUrl;
+ if(!window.QRCode)throw new Error("Biblioteca de QR Code não carregou. O link da foto foi criado: "+shareUrl);
+ await QRCode.toCanvas($("#qrCanvas"),shareUrl,{width:280,margin:2,errorCorrectionLevel:"M"});
+ show(share);status("");
+ }catch(e){status("Não foi possível gerar o QR Code: "+e.message)}
+};
+function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=reject;r.readAsDataURL(blob)})}
+$("#download").onclick=()=>{if(!finalBlob)return;const u=URL.createObjectURL(finalBlob),a=document.createElement("a");a.href=u;a.download="feliz-2027-fotos-meconi.jpg";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+$("#newSession").onclick=()=>{photos=[];finalBlob=null;show(welcome);status("")};

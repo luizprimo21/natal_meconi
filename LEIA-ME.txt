@@ -1,35 +1,24 @@
-NATAL PHOTOBOOTH — VERSÃO 2.1
+FOTOS MECONI — FELIZ 2027
+========================
 
-O QUE ESTA VERSÃO FAZ
-- Captura a fotografia no tablet.
-- Envia a foto ao Gemini para gerar o retrato natalino 9:16.
-- Armazena somente a fotografia final no Netlify Blobs.
-- Cria um QR Code individual para abrir a foto no celular.
-- Na página da foto, permite baixar, compartilhar pelo menu do celular ou enviar pelo WhatsApp.
-- Apaga fotografias após 7 dias, com verificação no acesso e limpeza diária agendada.
+Deploy:
+1. Descompacte o ZIP.
+2. Copie o CONTEÚDO desta pasta para a raiz do repositório conectado ao site fotosmeconi.netlify.app.
+3. Faça commit e push.
+4. O Netlify deve instalar @netlify/blobs pelo package.json e publicar a pasta public.
 
-ARQUIVOS NOVOS
-- netlify/functions/save-photo.mjs: armazena a imagem final.
-- netlify/functions/get-photo.mjs: entrega a imagem pelo identificador do QR Code.
-- netlify/functions/cleanup-photos.mjs: remove imagens expiradas diariamente.
-- public/foto.html: página de visualização e compartilhamento no celular.
-- package.json: instala @netlify/blobs para armazenamento persistente.
+Recursos:
+- Quatro capturas automáticas, com contagem regressiva de 3 segundos.
+- Intervalo de 3 segundos entre capturas.
+- Revisão com possibilidade de refazer individualmente qualquer foto.
+- Montagem local no navegador, sem Gemini.
+- QR Code para a página individual da foto.
+- Armazenamento Netlify Blobs com expiração de 7 dias e rotina de limpeza diária.
+- Manifesto PWA configurado para fullscreen.
 
-PUBLICAÇÃO
-1. Substitua os arquivos do repositório GitHub pelos arquivos deste pacote.
-2. Mantenha no Netlify a variável de ambiente GEMINI_API_KEY (escopos Functions e Runtime, incluindo Production).
-3. O Netlify instalará @netlify/blobs durante o deploy. Não é necessário criar outra chave para o Blobs.
-4. Faça um novo deploy de produção.
-5. Teste uma fotografia. Depois da geração, o sistema fará o armazenamento e mostrará um QR Code.
-
-PRIVACIDADE E RETENÇÃO
-- Somente a imagem final gerada é armazenada; a foto original capturada não é salva no Blobs.
-- O link funciona como uma chave de acesso: qualquer pessoa que tenha o QR Code/link poderá abrir a foto até a expiração.
-- As fotos expiram em 7 dias. O acesso após a expiração remove o arquivo; uma função agendada também faz a limpeza diariamente.
-- O armazenamento não é público por listagem; a função get-photo controla o acesso pelo identificador aleatório.
-- O QR Code usa a biblioteca QRCode.js via CDN, portanto o tablet precisa de internet para carregar a biblioteca.
-
-OBSERVAÇÕES
-- Netlify Blobs é um recurso de armazenamento da Netlify. Verifique os limites e o consumo do plano na conta antes de um evento com volume alto.
-- O compartilhamento pelo WhatsApp abre o fluxo de compartilhamento do próprio WhatsApp; o usuário escolhe o contato e confirma o envio.
-- A geração Gemini continua usando a função generate-photo.mjs e a variável GEMINI_API_KEY já configurada.
+IMPORTANTE:
+- Teste câmera, captura, montagem, upload e QR Code após o deploy.
+- A página usa a biblioteca QRCode 1.5.1 via jsDelivr.
+- O manifesto PWA e os ícones 192x192 e 512x512 estão incluídos.
+- A arte base está em 1080x1920. As coordenadas das quatro janelas foram estimadas visualmente e devem ser validadas com um teste real.
+- O Netlify Blobs requer deploy em contexto Netlify; localmente as funções não funcionam sem Netlify CLI.
