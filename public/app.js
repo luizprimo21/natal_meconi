@@ -119,5 +119,6 @@ async function enterFullscreen(){
 }
 fullscreenBtn.addEventListener("click",enterFullscreen);
 document.addEventListener("fullscreenchange",()=>{
- fullscreenBtn.textContent=document.fullscreenElement?"SAIR DA TELA CHEIA":"ABRIR EM TELA CHEIA";
+ // Não oferecer um botão para sair do fullscreen durante o uso do photobooth.
+ fullscreenBtn.classList.toggle("hidden",Boolean(document.fullscreenElement));
 });
